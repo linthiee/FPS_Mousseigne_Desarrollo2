@@ -20,7 +20,7 @@ MonoBehaviour:
   damage: 25
   maxRange: 250
   impactForce: 10
-  gunshot: {fileID: 0}
-  reload: {fileID: 0}
-  emptyMag: {fileID: 0}
-  bulletImpact: {fileID: 0}
+  gunshot: {fileID: 8300000, guid: 6f186c923bce8194cb7ffedd385a80ac, type: 3}
+  reload: {fileID: 8300000, guid: 1af87ba724379a44f8b0ab1ff946b34c, type: 3}
+  emptyMag: {fileID: 8300000, guid: 13f294a7707999e43bdb5fb8203b273f, type: 3}
+  bulletImpact: {fileID: 8300000, guid: be656fa598cd21a40ae8c6604f14d809, type: 3}

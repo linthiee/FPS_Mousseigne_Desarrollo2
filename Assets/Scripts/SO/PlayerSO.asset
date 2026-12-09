@@ -22,9 +22,9 @@ MonoBehaviour:
   cameraSensitivity: {x: 0.2, y: 0.2}
   walkStepInterval: 0.55
   runStepInterval: 0.32
-  breathing: {fileID: 0}
-  hurt: {fileID: 0}
-  death: {fileID: 0}
-  jump: {fileID: 0}
-  land: {fileID: 0}
+  breathing: {fileID: 8300000, guid: 70a5a42cadf16e543806851efb30fd68, type: 3}
+  hurt: {fileID: 8300000, guid: df06c8275c7e34249a735cc11dbff64b, type: 3}
+  death: {fileID: 8300000, guid: 6114d6fb6d4480043bfa65d9263f72a1, type: 3}
+  jump: {fileID: 8300000, guid: f6ac38c471d7e6a47ab35c67811e3ae0, type: 3}
+  land: {fileID: 8300000, guid: 43957956baaea8f4faea93e9c50bd8e8, type: 3}
   footsteps: []

@@ -11,7 +11,6 @@ public class WeaponController : MonoBehaviour
     private Camera playerCamera;
 
     [SerializeField] private Animator gunAnimator;
-    [SerializeField] private Transform gunVisualRoot;
 
     [Header("Effects")] [SerializeField] private ParticleSystem muzzleFlash;
     [SerializeField] private AudioSource audioSource;
@@ -23,9 +22,8 @@ public class WeaponController : MonoBehaviour
     private bool isTriggerPulled = false;
     private bool isReloading = false;
     private bool isDead = false;
-    private Coroutine reloadCoroutine;
-    private Quaternion baseVisualRot;
-    private Vector3 baseVisualPos;
+    private float reloadTimer = 0f;
+    private float activeReloadDuration = 1.45f;
 
     private readonly int fireHash = Animator.StringToHash("Fire");
 
@@ -35,17 +33,6 @@ public class WeaponController : MonoBehaviour
         _eventBus.Subscribe<PlayerShootEvent>(OnPlayerShoot);
         _eventBus.Subscribe<PlayerRechargeEvent>(OnPlayerRecharge);
         _eventBus.Subscribe<PlayerDeathEvent>(OnPlayerDeath);
-
-        if (gunVisualRoot == null && gunAnimator != null)
-        {
-            gunVisualRoot = gunAnimator.transform;
-        }
-
-        if (gunVisualRoot != null)
-        {
-            baseVisualRot = gunVisualRoot.localRotation;
-            baseVisualPos = gunVisualRoot.localPosition;
-        }
     }
 
     void Start()
@@ -60,8 +47,14 @@ public class WeaponController : MonoBehaviour
 
     void Update()
     {
-        if (isDead || isReloading)
+        if (isDead)
             return;
+
+        if (isReloading)
+        {
+            UpdateReload();
+            return;
+        }
 
         float fireRate = stats.fireRate;
 
@@ -166,11 +159,6 @@ public class WeaponController : MonoBehaviour
     {
         isDead = true;
         isTriggerPulled = false;
-        if (reloadCoroutine != null)
-        {
-            StopCoroutine(reloadCoroutine);
-            reloadCoroutine = null;
-        }
 
         isReloading = false;
     }
@@ -192,44 +180,44 @@ public class WeaponController : MonoBehaviour
             return;
         }
 
-        reloadCoroutine = StartCoroutine(ReloadRoutine());
+        StartReload();
     }
 
-    private IEnumerator ReloadRoutine()
+    private void StartReload()
     {
         isReloading = true;
         isTriggerPulled = false;
+
+        reloadTimer = 0f;
+        activeReloadDuration = stats.reloadDuration;
         PublishAmmo();
 
         audioSource.pitch = 1f;
         audioSource.PlayOneShot(stats.reload);
-
-        float duration = Mathf.Max(0.4f, stats.reloadDuration);
-        float elapsed = 0f;
-
-        while (elapsed < duration)
+    }
+    
+    private void UpdateReload()
+    {
+        reloadTimer += Time.deltaTime;
+       
+        if (reloadTimer >= activeReloadDuration)
         {
-            elapsed += Time.deltaTime;
-            float norm = Mathf.Clamp01(elapsed / duration);
-            float curve = Mathf.Sin(norm * Mathf.PI);
-            gunVisualRoot.localRotation = baseVisualRot * Quaternion.Euler(curve * 28f, 0f, -curve * 18f);
-            gunVisualRoot.localPosition = baseVisualPos + new Vector3(0f, -curve * 0.06f, -curve * 0.03f);
-
-            yield return null;
+            CompleteReload();
         }
+    }
 
-        gunVisualRoot.localRotation = baseVisualRot;
-        gunVisualRoot.localPosition = baseVisualPos;
-
+    private void CompleteReload()
+    {
         int maxMag = stats.maxMagazineAmmo;
         int needed = maxMag - currentBullets;
         int loaded = Mathf.Min(needed, reserveAmmo);
+        
         currentBullets += loaded;
         reserveAmmo -= loaded;
-
         isReloading = false;
+        reloadTimer = 0f;
         nextTimeToFire = Time.time + 0.05f;
-        reloadCoroutine = null;
+
         PublishAmmo();
     }
 

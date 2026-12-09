@@ -145,7 +145,7 @@ public class UIGameplay : MonoBehaviour
 
     private void OnEnemiesCountChanged(EnemiesCountChangedEvent eventData)
     {
-        enemyCounterText.text = eventData.remaining.ToString();
+        enemyCounterText.text = $"ENEMIES: {eventData.remaining} / {eventData.total}";
     }
 
     private void OnHealthChanged(PlayerHealthChangedEvent eventData)
