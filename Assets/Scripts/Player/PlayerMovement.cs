@@ -3,106 +3,119 @@ using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("References")] 
-    [SerializeField] public Rigidbody rb;
+    [Header("Stats")]
+    [SerializeField] private PlayerSO stats;
 
+    [Header("References")]
+    [SerializeField] public Rigidbody rb;
     [SerializeField] private Transform groundCheck;
-    [SerializeField] private float groundDistance = 0.4f;
     [SerializeField] private LayerMask groundMask;
-    [SerializeField] private float jumpHeight = 1.4f;
     [SerializeField] private Transform playerCamera;
     [SerializeField] private AudioSource footstepSource;
-    
-    [SerializeField] private AudioClip[] footstepClips; 
+    [SerializeField] private AudioSource sfxSource;
 
-    [SerializeField] private float walkStepInterval = 0.5f; 
-    [SerializeField] private float runStepInterval = 0.3f;
-    
-    [SerializeField] private float walkSpeed = 3.0f;
-    [SerializeField] private float runSpeed = 6.0f;
-    
     public Animator anim;
-    
+
     protected IPlayerState currentState;
-    
+
     private bool isGrounded;
-    private float stepTimer = 0f;
+    private bool wasGrounded = true;
+    private bool hasGroundCollision;
+    private bool jumpRequested;
+    private float jumpCooldownTimer;
+
+    private float stepTimer;
     private bool isRunning;
-    
+
     private InputSystem_Actions actions;
     private IEventBus _eventBus;
 
-    [Header("Movement")] private Vector3 movementInput;
+    [Header("Movement")]
+    private Vector3 movementInput;
     public Vector3 MovementInput => movementInput;
-    private float velocity = 3.0f;
+    public PlayerSO Stats => stats;
 
-    [Header("Jump Stats")] private float gravity = -9.81f;
-    private float verticalVelocity = 0f; 
-
-    [Header("Camera")] public Vector2 cameraSensitivity = new Vector2(0.2f, 0.2f);
     private Vector2 look;
     private float yaw;
     private float pitch;
 
+    private int groundLayer;
+    private int wallLayer;
+    
+    private bool isDead;
+    
     private void OnEnable()
     {
         actions.Player.Enable();
-
         actions.Player.Jump.performed += DoJump;
     }
 
     public void Awake()
     {
         _eventBus = ServiceLocator.GetService<IEventBus>();
-        
+
         actions = new InputSystem_Actions();
         yaw = transform.eulerAngles.y;
         pitch = 0f;
+        
+        groundLayer = LayerMask.NameToLayer("Ground");
+        wallLayer = LayerMask.NameToLayer("Wall");
     }
 
     public void Start()
     {
         ChangeState(new PlayerIdleState(this));
         _eventBus.Subscribe<PlayerDeathEvent>(OnPlayerDeath);
-        
+
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
     }
 
     public void Update()
     {
+        if (isDead)
+            return;
+        
         isRunning = actions.Player.Sprint.IsPressed();
-        
+
         HandleFootsteps();
-        
+
         if (currentState != null)
         {
             currentState.UpdateState();
         }
     }
-    
+
     public void LateUpdate()
     {
+        if (isDead)
+            return;
+        
         look = actions.Player.Look.ReadValue<Vector2>();
-        yaw += look.x * cameraSensitivity.x;
-        pitch -= look.y * cameraSensitivity.y;
+        yaw += look.x * stats.cameraSensitivity.x;
+        pitch -= look.y * stats.cameraSensitivity.y;
 
         pitch = Mathf.Clamp(pitch, -90f, 90f);
     }
 
     public void FixedUpdate()
     {
+        if (isDead)
+            return;
+        
         Vector2 move = actions.Player.Move.ReadValue<Vector2>();
         movementInput = new Vector3(move.x, 0f, move.y).normalized;
 
+        UpdateGroundedState();
         HandleCameraRotate();
         HandleMovement();
+
+        hasGroundCollision = false;
     }
 
     private void OnDisable()
     {
         actions.Player.Jump.performed -= DoJump;
-
         actions.Player.Disable();
     }
 
@@ -111,15 +124,40 @@ public class PlayerMovement : MonoBehaviour
         _eventBus.Unsubscribe<PlayerDeathEvent>(OnPlayerDeath);
         actions.Dispose();
     }
-    
+
+    private void OnCollisionStay(Collision collision)
+    {
+        int layer = collision.gameObject.layer;
+        if (layer != groundLayer && layer != wallLayer)
+            return;
+
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            Vector3 normal = collision.GetContact(i).normal;
+            if (Vector3.Angle(normal, Vector3.up) <= stats.maxSlopeAngle)
+            {
+                hasGroundCollision = true;
+                return;
+            }
+        }
+    }
+
     private void OnPlayerDeath(PlayerDeathEvent deathEvent)
     {
-        rb.linearVelocity = Vector3.zero;
+        if (isDead)
+            return;
+
+        isDead = true;
+        actions.Player.Disable();
+
         movementInput = Vector3.zero;
-        
-        ChangeState(new PlayerDeathState(this));
+        jumpRequested = false;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+
+        ChangeState(new PlayerDeathState(this));;
     }
-    
+
     public void ChangeState(IPlayerState newState)
     {
         if (currentState != null)
@@ -130,10 +168,40 @@ public class PlayerMovement : MonoBehaviour
         currentState = newState;
         currentState.Enter();
     }
-    
+
+    private void UpdateGroundedState()
+    {
+        if (jumpCooldownTimer > 0f)
+        {
+            jumpCooldownTimer -= Time.fixedDeltaTime;
+            isGrounded = false;
+            wasGrounded = false;
+            return;
+        }
+
+        bool rayGrounded = false;
+        Vector3 rayOrigin = groundCheck.position + Vector3.up * 0.1f;
+        float rayDistance = stats.groundDistance + 0.1f;
+
+        if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, rayDistance, groundMask, QueryTriggerInteraction.Ignore))
+        {
+            rayGrounded = Vector3.Angle(hit.normal, Vector3.up) <= stats.maxSlopeAngle;
+        }
+
+        isGrounded = hasGroundCollision || rayGrounded;
+
+        if (!wasGrounded && isGrounded)
+        {
+            PlaySFX(stats.land);
+        }
+
+        wasGrounded = isGrounded;
+    }
+
     private void HandleFootsteps()
     {
-        bool isMoving = rb.linearVelocity.magnitude > 0.1f; 
+        float horizontalSpeed = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude;
+        bool isMoving = isGrounded && horizontalSpeed > 0.1f;
 
         if (isMoving)
         {
@@ -142,8 +210,7 @@ public class PlayerMovement : MonoBehaviour
             if (stepTimer <= 0f)
             {
                 PlayRandomFootstep();
-
-                stepTimer = isRunning ? runStepInterval : walkStepInterval;
+                stepTimer = isRunning ? stats.runStepInterval : stats.walkStepInterval;
             }
         }
         else
@@ -151,39 +218,70 @@ public class PlayerMovement : MonoBehaviour
             stepTimer = 0f;
         }
     }
-    
+
     private void PlayRandomFootstep()
     {
-        int randomIndex = Random.Range(0, footstepClips.Length);
-        AudioClip clipToPlay = footstepClips[randomIndex];
+        if (stats.footsteps == null || stats.footsteps.Length == 0 || footstepSource == null)
+            return;
+
+        int randomIndex = Random.Range(0, stats.footsteps.Length);
+        AudioClip clipToPlay = stats.footsteps[randomIndex];
 
         footstepSource.pitch = Random.Range(0.9f, 1.0f);
-
         footstepSource.PlayOneShot(clipToPlay);
     }
-    
+
+    private void PlaySFX(AudioClip clip)
+    {
+        AudioSource target = sfxSource != null ? sfxSource : footstepSource;
+
+        if (target == footstepSource)
+            target.pitch = 1f;
+
+        target.PlayOneShot(clip);
+    }
+
     private void DoJump(InputAction.CallbackContext value)
     {
+        if (isDead)
+            return;
+        
         if (value.performed && isGrounded)
         {
-            verticalVelocity = jumpHeight;
+            jumpRequested = true;
         }
     }
 
     private void HandleMovement()
     {
-        isGrounded = Physics.CheckSphere(groundCheck.position, groundDistance, groundMask);
-        
-        rb.AddForce(-(new Vector3(rb.linearVelocity.x, 0.0f, rb.linearVelocity.z) * 0.75f), ForceMode.VelocityChange);
-
-        if (isGrounded && verticalVelocity >= 0.0f)
+        if (rb.useGravity && !Mathf.Approximately(stats.gravity, Physics.gravity.y))
         {
-            movementInput.y = verticalVelocity;
-            verticalVelocity = 0.0f;
+            rb.AddForce(Vector3.up * (stats.gravity - Physics.gravity.y), ForceMode.Acceleration);
         }
-        
-        float currentSpeed = isRunning ? runSpeed : walkSpeed;
+
+        rb.AddForce(-(new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z) * 0.75f), ForceMode.VelocityChange);
+
+        float currentSpeed = isRunning ? stats.runSpeed : stats.walkSpeed;
         rb.AddRelativeForce(movementInput * currentSpeed, ForceMode.VelocityChange);
+
+        if (jumpRequested && isGrounded)
+        {
+            float jumpVelocity = Mathf.Sqrt(2f * stats.jumpHeight * Mathf.Abs(stats.gravity));
+            Vector3 velocity = rb.linearVelocity;
+            velocity.y = jumpVelocity;
+            rb.linearVelocity = velocity;
+
+            jumpRequested = false;
+            isGrounded = false;
+            wasGrounded = false;
+            jumpCooldownTimer = 0.15f;
+
+            PlaySFX(stats.jump);
+        }
+        else
+        {
+            jumpRequested = false;
+        }
     }
 
     private void HandleCameraRotate()

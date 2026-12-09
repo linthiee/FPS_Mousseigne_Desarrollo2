@@ -15,7 +15,7 @@ MonoBehaviour:
   maxHealth: 100
   walkSpeed: 4.5
   runSpeed: 7.5
-  jumpHeight: 1.25
+  jumpHeight: 2.5
   gravity: -9.81
   groundDistance: 0.28
   maxSlopeAngle: 48
@@ -27,4 +27,7 @@ MonoBehaviour:
   death: {fileID: 8300000, guid: 6114d6fb6d4480043bfa65d9263f72a1, type: 3}
   jump: {fileID: 8300000, guid: f6ac38c471d7e6a47ab35c67811e3ae0, type: 3}
   land: {fileID: 8300000, guid: 43957956baaea8f4faea93e9c50bd8e8, type: 3}
-  footsteps: []
+  footsteps:
+  - {fileID: 8300000, guid: d6a3ea01120bf534d8de3936b81474a3, type: 3}
+  - {fileID: 8300000, guid: bf3569d3d595602488046dfd6259fe73, type: 3}
+  - {fileID: 8300000, guid: a0db302a695fac5429b2481048b367ad, type: 3}

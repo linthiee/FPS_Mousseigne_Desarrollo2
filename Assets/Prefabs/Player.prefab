@@ -5087,25 +5087,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 256c363c09e7b114bbaa5365dfaed3ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  stats: {fileID: 11400000, guid: 9f762a1e54f172347ab245ecde6f71a8, type: 2}
   rb: {fileID: 2148227737860296401}
   groundCheck: {fileID: 5873516410331804238}
-  groundDistance: 0.25
   groundMask:
     serializedVersion: 2
     m_Bits: 64
-  jumpHeight: 1.4
   playerCamera: {fileID: 4074388398826435764}
   footstepSource: {fileID: 4956479538177457622}
-  footstepClips:
-  - {fileID: 8300000, guid: d6a3ea01120bf534d8de3936b81474a3, type: 3}
-  - {fileID: 8300000, guid: bf3569d3d595602488046dfd6259fe73, type: 3}
-  - {fileID: 8300000, guid: a0db302a695fac5429b2481048b367ad, type: 3}
-  walkStepInterval: 0.8
-  runStepInterval: 0.3
-  walkSpeed: 3
-  runSpeed: 6
+  sfxSource: {fileID: 6987605018204169262}
   anim: {fileID: 2663638068261179149}
-  cameraSensitivity: {x: 0.2, y: 0.2}
 --- !u!114 &7414543645536887138
 MonoBehaviour:
   m_ObjectHideFlags: 0
