@@ -78,6 +78,22 @@ public class PlayerController : MonoBehaviour, IDamageable
         sfxSource.PlayOneShot(stats.hurt);
     }
 
+    public bool Heal(float amount)
+    {
+        if (isDead || Health >= MaxHealth)
+            return false;
+
+        Health = Mathf.Min(MaxHealth, Mathf.Round(Health + amount));
+        if (MaxHealth - Health < 1f)
+        {
+            Health = MaxHealth;
+        }
+
+        _eventBus.Publish(new PlayerHealthChangedEvent(Health, MaxHealth));
+
+        return true;
+    }
+
     private void Die()
     {
         isDead = true;
@@ -106,7 +122,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isDead)
             return;
-        
+
         Debug.Log("llamando a recharge event");
         _eventBus.Publish(new PlayerRechargeEvent());
     }
@@ -115,8 +131,13 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isDead)
             return;
-        
+
         Debug.Log("not shooting");
         _eventBus.Publish(new PlayerShootEvent(false));
+    }
+
+    public void PlayVFX(AudioClip clip)
+    {
+        sfxSource.PlayOneShot(clip);
     }
 }
