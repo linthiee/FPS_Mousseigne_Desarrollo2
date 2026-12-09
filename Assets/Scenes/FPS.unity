@@ -332,6 +332,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3249536256089256081, guid: 1d96687606641d8448ec351d83deb5a3, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8640824315711794673, guid: 1d96687606641d8448ec351d83deb5a3, type: 3}
       propertyPath: player
       value: 
@@ -2450,6 +2454,10 @@ PrefabInstance:
       propertyPath: player
       value: 
       objectReference: {fileID: 333383112}
+    - target: {fileID: 4751453940494131878, guid: 4d99d47e6e48a714c895368aed8a8fa6, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7519321484099765164, guid: 4d99d47e6e48a714c895368aed8a8fa6, type: 3}
       propertyPath: m_LocalPosition.x
       value: -184.06744

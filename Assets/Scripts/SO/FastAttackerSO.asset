@@ -13,13 +13,24 @@ MonoBehaviour:
   m_Name: FastAttackerSO
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
   moveSpeed: 2
-  stoppingDistance: 10
+  stoppingDistance: 9
   range: 200
   damage: 25
-  attackRange: 10
+  attackRange: 12
   attackCooldown: 1
+  attackWindup: 0.35
+  knockbackForce: 4
   attackAnimations:
   - Attack(1)
+  projectilePrefab: {fileID: 4268988767465644417, guid: 953f5d27408aa66458ab39200c0d9a44, type: 3}
+  projectileSpeed: 32
+  retreatDistance: 5
+  throwSound: {fileID: 8300000, guid: 27425179efd58cf488139036df05bd5c, type: 3}
+  projectileImpactSound: {fileID: 8300000, guid: 80dd6e8058a60ab409ccd3ea26530acd, type: 3}
+  explosionRadius: 0
+  fuseDuration: 0
+  fuseSound: {fileID: 0}
+  explosionSound: {fileID: 0}
   maxHealth: 100
   walk: {fileID: 8300000, guid: 45391973bb779c948af3e7701a18919b, type: 3}
   attack: {fileID: 8300000, guid: 28cd5ef2164080d4ebca3376cf4dc3f9, type: 3}

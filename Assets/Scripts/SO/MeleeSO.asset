@@ -13,15 +13,26 @@ MonoBehaviour:
   m_Name: MeleeSO
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
   moveSpeed: 5
-  stoppingDistance: 2
+  stoppingDistance: 1.6
   range: 100
   damage: 20
-  attackRange: 2
+  attackRange: 2.3
   attackCooldown: 1.5
+  attackWindup: 0.35
+  knockbackForce: 4
   attackAnimations:
   - Attack(1)
   - Attack(2)
   - Attack(3)
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 0
+  retreatDistance: 0
+  throwSound: {fileID: 0}
+  projectileImpactSound: {fileID: 0}
+  explosionRadius: 0
+  fuseDuration: 0
+  fuseSound: {fileID: 0}
+  explosionSound: {fileID: 0}
   maxHealth: 100
   walk: {fileID: 8300000, guid: 7d09d0cec6397aa46967c0faf2404789, type: 3}
   attack: {fileID: 8300000, guid: 9aa0c5be62803ad46b2b0a7000243fef, type: 3}

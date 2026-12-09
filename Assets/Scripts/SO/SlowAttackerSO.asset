@@ -16,10 +16,21 @@ MonoBehaviour:
   stoppingDistance: 2
   range: 50
   damage: 30
-  attackRange: 5
+  attackRange: 4
   attackCooldown: 2
+  attackWindup: 0.35
+  knockbackForce: 4
   attackAnimations:
   - Attack(1)
+  projectilePrefab: {fileID: 0}
+  projectileSpeed: 0
+  retreatDistance: 0
+  throwSound: {fileID: 0}
+  projectileImpactSound: {fileID: 0}
+  explosionRadius: 5.5
+  fuseDuration: 0.65
+  fuseSound: {fileID: 8300000, guid: c30c39dc8206c87488552964cb489c0d, type: 3}
+  explosionSound: {fileID: 8300000, guid: 88b449386d3d3ac40b9f0a223025beba, type: 3}
   maxHealth: 100
   walk: {fileID: 8300000, guid: c338d80c3459b004dab779053668ed6a, type: 3}
   attack: {fileID: 8300000, guid: ac365779bd1701046834b099458b262c, type: 3}
