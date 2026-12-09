@@ -42,8 +42,46 @@ public struct PlayerDeathEvent
 public struct TakeDmgEvent
 {
 }
+
 public struct EnemyDeathEvent
 {
+}
+
+public struct EnemiesCountChangedEvent
+{
+    public int remaining;
+    public int total;
+
+    public EnemiesCountChangedEvent(int remainingCount, int totalCount)
+    {
+        remaining = remainingCount;
+        total = totalCount;
+    }
+}
+public struct PlayerHealthChangedEvent
+{
+    public float currentHealth;
+    public float maxHealth;
+
+    public PlayerHealthChangedEvent(float current, float max)
+    {
+        currentHealth = current;
+        maxHealth = max;
+    }
+}
+
+public struct AmmoChangedEvent
+{
+    public int currentBullets;
+    public int reserveAmmo;
+    public bool isReloading;
+
+    public AmmoChangedEvent(int currentBullets, int reserveAmmo, bool isReloading)
+    {
+        this.currentBullets = currentBullets;
+        this.reserveAmmo = reserveAmmo;
+        this.isReloading = isReloading;
+    }
 }
 
 public interface IEventBus

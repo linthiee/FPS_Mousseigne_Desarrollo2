@@ -130,15 +130,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f58636b7d4bd2ad4da79467e26320bd1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
+  stats: {fileID: 11400000, guid: 0152b35c11731e142bf5cb0733d7f918, type: 2}
   playerCamera: {fileID: 0}
   gunAnimator: {fileID: 3087309050519034879}
-  maxBullets: 17
-  fireRate: 5
+  gunVisualRoot: {fileID: 0}
   muzzleFlash: {fileID: 0}
   audioSource: {fileID: 3673826366433484778}
-  gunshot: {fileID: 8300000, guid: 6f186c923bce8194cb7ffedd385a80ac, type: 3}
-  reload: {fileID: 8300000, guid: 1af87ba724379a44f8b0ab1ff946b34c, type: 3}
-  emptyMag: {fileID: 8300000, guid: 13f294a7707999e43bdb5fb8203b273f, type: 3}
 --- !u!82 &3673826366433484778
 AudioSource:
   m_ObjectHideFlags: 0
