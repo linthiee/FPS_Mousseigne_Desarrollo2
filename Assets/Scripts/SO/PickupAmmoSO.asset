@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6a45fc4b1b06b64da25a4ecdd72ba7a, type: 3}
-  m_Name: PickupSO
+  m_Name: PickupAmmoSO
   m_EditorClassIdentifier: Assembly-CSharp::PickupSO
-  pickupType: 0
-  amount: 35
+  pickupType: 1
+  amount: 34
   bobAmplitude: 0.15
   bobFrequency: 2
   rotateSpeed: 60
-  pickupSound: {fileID: 0}
+  pickupSound: {fileID: 8300000, guid: 0d838dee2465d8a4e8582e4a9aeeb2bd, type: 3}
