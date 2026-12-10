@@ -24,6 +24,7 @@ public class UIGameplay : MonoBehaviour
     [Header("Pause & Menu Buttons")] 
 
     [SerializeField] private Button buttonSettings;
+    [SerializeField] private Button buttonResume;
     [SerializeField] private Button buttonExit;
     [SerializeField] private Button buttonSettingsExit;
     [SerializeField] private Button buttonDefeatExit;
@@ -52,6 +53,7 @@ public class UIGameplay : MonoBehaviour
         _eventBus = ServiceLocator.GetService<IEventBus>();
 
         buttonSettings.onClick.AddListener(OnSettingsClicked);
+        buttonResume.onClick.AddListener(TogglePause);
         buttonExit.onClick.AddListener(OnExitClicked);
         buttonSettingsExit.onClick.AddListener(OnBackFromSettingsClicked);
         buttonDefeatExit.onClick.AddListener(OnExitClicked);
@@ -124,6 +126,7 @@ public class UIGameplay : MonoBehaviour
 
     private void OnDestroy()
     {
+        buttonResume.onClick.RemoveAllListeners();
         buttonSettings.onClick.RemoveAllListeners();
         buttonExit.onClick.RemoveAllListeners();
         buttonSettingsExit.onClick.RemoveAllListeners();
