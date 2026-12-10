@@ -37,10 +37,8 @@ public class Pickup : MonoBehaviour
         }
         else if (stats.pickupType == PickupType.Ammo)
         {
-            WeaponController weapon = player.GetComponentInChildren<WeaponController>();
-            {
-                consumed = weapon.AddAmmo(Mathf.RoundToInt(stats.amount));
-            }
+            WeaponController weapon = player.GetComponentInChildren<WeaponController>(); 
+            consumed = weapon.AddAmmo(Mathf.RoundToInt(stats.amount));
         }
 
         if (!consumed)
